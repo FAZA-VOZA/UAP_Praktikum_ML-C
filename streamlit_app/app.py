@@ -19,106 +19,634 @@ st.set_page_config(
 )
 
 # ---------------------------------------------------------------------------
-# Eduplex Visual Theme (Custom CSS)
+# Multi-Theme System (Light, Dark & Farm Modes — High-Contrast Fix)
 # ---------------------------------------------------------------------------
-EDUPLEX_CSS = """
+THEMES: Dict[str, dict] = {
+    "Eduplex Terang": {
+        "mode": "light",
+        "mode_label": "Mode Terang",
+        "canvas": "#FBFBFD",
+        "surface": "#FFFFFF",
+        "surface_subtle": "#F3F4F8",
+        "input_bg": "#FFFFFF",
+        "sidebar": "#161722",
+        "sidebar_elevated": "#212232",
+        "sidebar_line": "#2B2D42",
+        "sidebar_ink": "#FFFFFF",
+        "sidebar_muted": "#B8BDD0",
+        "ink": "#161722",
+        "ink_muted": "#4B5563",
+        "ink_subtle": "#6B7280",
+        "line": "#E5E7EB",
+        "line_strong": "#CBD5E1",
+        "accent": "#C8F159",
+        "accent_hover": "#D4F85E",
+        "accent_ink": "#161722",
+        "accent_text_on_surface": "#3F6212",
+        "shadow": "0 2px 14px rgba(22, 23, 34, 0.04)",
+        "lavender_soft": "#EAE4FF",
+        "lavender_border": "rgba(109, 92, 231, 0.25)",
+        "lavender_ink": "#5140CC",
+        "mint_soft": "#E4F6E8",
+        "mint_border": "rgba(45, 106, 79, 0.25)",
+        "mint_ink": "#1F543D",
+        "peach_soft": "#FFF0E5",
+        "peach_border": "rgba(224, 122, 95, 0.30)",
+        "peach_ink": "#9A3E25",
+        "coral": "#E76F51",
+        "coral_soft": "#FDEEE9",
+        "coral_border": "rgba(231, 111, 81, 0.30)",
+        "coral_ink": "#B0321E",
+        "bar_primary": "#161722",
+        "bar_accent": "#C8F159",
+        "bar_accent_line": "#99BE2C",
+        "line_secondary": "#6D5CE7",
+        "line_marker_border": "#161722",
+        "bar_pos": "#C8F159",
+        "bar_pos_line": "#99BE2C",
+        "bar_neg": "#E76F51",
+        "bar_neg_line": "#B0321E",
+        "grid": "#ECEEF2",
+        "tooltip_bg": "#161722",
+        "tooltip_ink": "#FFFFFF",
+        "cm_gru_scale": [[0.0, "#F6F7FA"], [0.45, "#E2E4EC"], [1.0, "#B4B9CB"]],
+        "cm_bert_scale": [[0.0, "#F6F7FA"], [0.45, "#E8F9B3"], [1.0, "#C8F159"]],
+        "cm_text_color": "#161722",
+        "progress_track": "#E5E7EB",
+        "label_text": {
+            "negative": "#B0321E",
+            "neutral": "#5140CC",
+            "positive": "#1F543D",
+            "others": "#9A3E25",
+        },
+        "label_soft_bg": {
+            "negative": "#FDEEE9",
+            "neutral": "#EAE4FF",
+            "positive": "#E4F6E8",
+            "others": "#FFF0E5",
+        },
+        "label_colors": {
+            "negative": "#E76F51",
+            "neutral": "#6D5CE7",
+            "positive": "#2D6A4F",
+            "others": "#E07A5F",
+        },
+    },
+    "Eduplex Gelap": {
+        "mode": "dark",
+        "mode_label": "Mode Gelap",
+        "canvas": "#0F111A",
+        "surface": "#181B27",
+        "surface_subtle": "#222637",
+        "input_bg": "#121520",
+        "sidebar": "#0B0C14",
+        "sidebar_elevated": "#181B27",
+        "sidebar_line": "#282D42",
+        "sidebar_ink": "#F3F4F8",
+        "sidebar_muted": "#A9B1C7",
+        "ink": "#F3F4F8",
+        "ink_muted": "#C5CBD9",
+        "ink_subtle": "#9CA5BC",
+        "line": "#2C3248",
+        "line_strong": "#3E4663",
+        "accent": "#C8F159",
+        "accent_hover": "#D4F85E",
+        "accent_ink": "#161722",
+        "accent_text_on_surface": "#C8F159",
+        "shadow": "0 4px 18px rgba(0, 0, 0, 0.35)",
+        "lavender_soft": "#242044",
+        "lavender_border": "rgba(167, 155, 255, 0.32)",
+        "lavender_ink": "#CFC6FF",
+        "mint_soft": "#153226",
+        "mint_border": "rgba(110, 221, 165, 0.28)",
+        "mint_ink": "#8BE5B5",
+        "peach_soft": "#3A261B",
+        "peach_border": "rgba(255, 168, 128, 0.30)",
+        "peach_ink": "#FFC2A1",
+        "coral": "#E76F51",
+        "coral_soft": "#3D1D1A",
+        "coral_border": "rgba(255, 138, 117, 0.32)",
+        "coral_ink": "#FFA899",
+        "bar_primary": "#7C86A6",
+        "bar_accent": "#C8F159",
+        "bar_accent_line": "#E0FA8F",
+        "line_secondary": "#A79BFF",
+        "line_marker_border": "#0F111A",
+        "bar_pos": "#C8F159",
+        "bar_pos_line": "#E0FA8F",
+        "bar_neg": "#F08064",
+        "bar_neg_line": "#FFB09C",
+        "grid": "#2A3045",
+        "tooltip_bg": "#25293B",
+        "tooltip_ink": "#F3F4F8",
+        "cm_gru_scale": [[0.0, "#1B1F2E"], [0.45, "#2E354E"], [1.0, "#4B567D"]],
+        "cm_bert_scale": [[0.0, "#1B1F2E"], [0.45, "#3E5322"], [1.0, "#6E922A"]],
+        "cm_text_color": "#F5F7FC",
+        "progress_track": "#2C3248",
+        "label_text": {
+            "negative": "#FFA899",
+            "neutral": "#CFC6FF",
+            "positive": "#8BE5B5",
+            "others": "#FFC2A1",
+        },
+        "label_soft_bg": {
+            "negative": "#3D1D1A",
+            "neutral": "#242044",
+            "positive": "#153226",
+            "others": "#3A261B",
+        },
+        "label_colors": {
+            "negative": "#F08064",
+            "neutral": "#9A8CFF",
+            "positive": "#52B788",
+            "others": "#F4A261",
+        },
+    },
+    "Sarana Farm Hijau": {
+        "mode": "light",
+        "mode_label": "Mode Terang",
+        "canvas": "#F4F8F4",
+        "surface": "#FFFFFF",
+        "surface_subtle": "#EAF2EB",
+        "input_bg": "#FFFFFF",
+        "sidebar": "#1B3B2B",
+        "sidebar_elevated": "#264F3A",
+        "sidebar_line": "#32634A",
+        "sidebar_ink": "#F4FBF6",
+        "sidebar_muted": "#BCD8C8",
+        "ink": "#132A1F",
+        "ink_muted": "#375447",
+        "ink_subtle": "#506E60",
+        "line": "#D6E5D9",
+        "line_strong": "#B3CCB8",
+        "accent": "#B7E4C7",
+        "accent_hover": "#CAEFD7",
+        "accent_ink": "#132A1F",
+        "accent_text_on_surface": "#1B5E3F",
+        "shadow": "0 2px 14px rgba(19, 42, 31, 0.05)",
+        "lavender_soft": "#ECE8FA",
+        "lavender_border": "rgba(96, 80, 200, 0.22)",
+        "lavender_ink": "#4C3EB8",
+        "mint_soft": "#DFF3E6",
+        "mint_border": "rgba(27, 94, 63, 0.24)",
+        "mint_ink": "#184F35",
+        "peach_soft": "#FFF0E2",
+        "peach_border": "rgba(208, 108, 66, 0.28)",
+        "peach_ink": "#8E3D1C",
+        "coral": "#DC6444",
+        "coral_soft": "#FCECE7",
+        "coral_border": "rgba(220, 100, 68, 0.28)",
+        "coral_ink": "#9E2E17",
+        "bar_primary": "#1B3B2B",
+        "bar_accent": "#52B788",
+        "bar_accent_line": "#2D6A4F",
+        "line_secondary": "#D97706",
+        "line_marker_border": "#132A1F",
+        "bar_pos": "#52B788",
+        "bar_pos_line": "#2D6A4F",
+        "bar_neg": "#DC6444",
+        "bar_neg_line": "#9E2E17",
+        "grid": "#E1ECE3",
+        "tooltip_bg": "#132A1F",
+        "tooltip_ink": "#F4FBF6",
+        "cm_gru_scale": [[0.0, "#F2F6F3"], [0.45, "#D5E4DA"], [1.0, "#9EBFA9"]],
+        "cm_bert_scale": [[0.0, "#F2F6F3"], [0.45, "#D2F1DC"], [1.0, "#74C69D"]],
+        "cm_text_color": "#132A1F",
+        "progress_track": "#DCE8DE",
+        "label_text": {
+            "negative": "#9E2E17",
+            "neutral": "#4C3EB8",
+            "positive": "#184F35",
+            "others": "#8E3D1C",
+        },
+        "label_soft_bg": {
+            "negative": "#FCECE7",
+            "neutral": "#ECE8FA",
+            "positive": "#DFF3E6",
+            "others": "#FFF0E2",
+        },
+        "label_colors": {
+            "negative": "#DC6444",
+            "neutral": "#6355C7",
+            "positive": "#2D6A4F",
+            "others": "#D9824C",
+        },
+    },
+    "Midnight Farm Gelap": {
+        "mode": "dark",
+        "mode_label": "Mode Gelap",
+        "canvas": "#0D1612",
+        "surface": "#15241D",
+        "surface_subtle": "#1E3329",
+        "input_bg": "#101C16",
+        "sidebar": "#08100C",
+        "sidebar_elevated": "#162A20",
+        "sidebar_line": "#244033",
+        "sidebar_ink": "#ECF5F0",
+        "sidebar_muted": "#9EC0AE",
+        "ink": "#ECF5F0",
+        "ink_muted": "#C1D6CA",
+        "ink_subtle": "#94B3A2",
+        "line": "#274336",
+        "line_strong": "#385D4B",
+        "accent": "#C8F159",
+        "accent_hover": "#D4F85E",
+        "accent_ink": "#132A1F",
+        "accent_text_on_surface": "#C8F159",
+        "shadow": "0 4px 18px rgba(0, 0, 0, 0.38)",
+        "lavender_soft": "#22243E",
+        "lavender_border": "rgba(167, 155, 255, 0.30)",
+        "lavender_ink": "#CFC6FF",
+        "mint_soft": "#163B29",
+        "mint_border": "rgba(125, 224, 173, 0.30)",
+        "mint_ink": "#94EDBE",
+        "peach_soft": "#382819",
+        "peach_border": "rgba(244, 162, 97, 0.32)",
+        "peach_ink": "#FFC794",
+        "coral": "#E76F51",
+        "coral_soft": "#3B1E1B",
+        "coral_border": "rgba(240, 128, 100, 0.34)",
+        "coral_ink": "#FFAB9B",
+        "bar_primary": "#6E9A84",
+        "bar_accent": "#C8F159",
+        "bar_accent_line": "#E0FA8F",
+        "line_secondary": "#F4A261",
+        "line_marker_border": "#0D1612",
+        "bar_pos": "#C8F159",
+        "bar_pos_line": "#E0FA8F",
+        "bar_neg": "#F08064",
+        "bar_neg_line": "#FFB09C",
+        "grid": "#243E32",
+        "tooltip_bg": "#1F352B",
+        "tooltip_ink": "#ECF5F0",
+        "cm_gru_scale": [[0.0, "#16241D"], [0.45, "#254033"], [1.0, "#3D6A54"]],
+        "cm_bert_scale": [[0.0, "#16241D"], [0.45, "#325429"], [1.0, "#5B8F35"]],
+        "cm_text_color": "#F2FAF5",
+        "progress_track": "#274336",
+        "label_text": {
+            "negative": "#FFAB9B",
+            "neutral": "#CFC6FF",
+            "positive": "#94EDBE",
+            "others": "#FFC794",
+        },
+        "label_soft_bg": {
+            "negative": "#3B1E1B",
+            "neutral": "#22243E",
+            "positive": "#163B29",
+            "others": "#382819",
+        },
+        "label_colors": {
+            "negative": "#F08064",
+            "neutral": "#9A8CFF",
+            "positive": "#52B788",
+            "others": "#F4A261",
+        },
+    },
+}
+
+DEFAULT_THEME = "Eduplex Terang"
+if "theme_name" not in st.session_state or st.session_state.theme_name not in THEMES:
+    st.session_state.theme_name = DEFAULT_THEME
+THEME = THEMES[st.session_state.theme_name]
+
+
+def build_theme_css(t: dict) -> str:
+    return f"""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap');
 
-:root {
-  --canvas: #FBFBFD;
-  --surface: #FFFFFF;
-  --surface-subtle: #F3F4F8;
-  --sidebar: #161722;
-  --sidebar-elevated: #212232;
-  --sidebar-line: #28293B;
-  --ink: #161722;
-  --ink-muted: #6B7280;
-  --ink-subtle: #9CA3AF;
-  --line: #ECEEF2;
-  --lime: #C8F159;
-  --lime-hover: #D4F85E;
-  --lavender-soft: #EAE4FF;
-  --lavender-ink: #6D5CE7;
-  --mint-soft: #E4F6E8;
-  --mint-ink: #2D6A4F;
-  --peach-soft: #FFF0E5;
-  --peach-ink: #E07A5F;
-  --coral: #E76F51;
-  --coral-soft: #FDEEE9;
-  --coral-ink: #C2412C;
-}
+:root {{
+  color-scheme: {t['mode']};
+  --canvas: {t['canvas']};
+  --surface: {t['surface']};
+  --surface-subtle: {t['surface_subtle']};
+  --input-bg: {t['input_bg']};
+  --sidebar: {t['sidebar']};
+  --sidebar-elevated: {t['sidebar_elevated']};
+  --sidebar-line: {t['sidebar_line']};
+  --sidebar-ink: {t['sidebar_ink']};
+  --sidebar-muted: {t['sidebar_muted']};
+  --ink: {t['ink']};
+  --ink-muted: {t['ink_muted']};
+  --ink-subtle: {t['ink_subtle']};
+  --line: {t['line']};
+  --line-strong: {t['line_strong']};
+  --accent: {t['accent']};
+  --accent-hover: {t['accent_hover']};
+  --accent-ink: {t['accent_ink']};
+  --accent-text: {t['accent_text_on_surface']};
+  --shadow: {t['shadow']};
+  --lavender-soft: {t['lavender_soft']};
+  --lavender-border: {t['lavender_border']};
+  --lavender-ink: {t['lavender_ink']};
+  --mint-soft: {t['mint_soft']};
+  --mint-border: {t['mint_border']};
+  --mint-ink: {t['mint_ink']};
+  --peach-soft: {t['peach_soft']};
+  --peach-border: {t['peach_border']};
+  --peach-ink: {t['peach_ink']};
+  --coral: {t['coral']};
+  --coral-soft: {t['coral_soft']};
+  --coral-border: {t['coral_border']};
+  --coral-ink: {t['coral_ink']};
+  --progress-track: {t['progress_track']};
+}}
 
-html, body, [class*="css"] {
+/* Root containers & base typography */
+html, body, .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {{
+  background-color: var(--canvas) !important;
+  color: var(--ink) !important;
   font-family: 'DM Sans', 'Plus Jakarta Sans', system-ui, sans-serif;
-  color: var(--ink);
-}
+  color-scheme: {t['mode']};
+}}
 
-.stApp {
-  background-color: var(--canvas);
-}
+[data-testid="stHeader"] {{
+  background-color: var(--canvas) !important;
+  color: var(--ink) !important;
+}}
 
-h1, h2, h3, h4 {
+[data-testid="stToolbar"] button,
+[data-testid="stHeader"] button,
+[data-testid="collapsedControl"] button,
+[data-testid="stSidebarCollapseButton"] button {{
+  color: var(--ink) !important;
+}}
+
+[data-testid="stMain"] h1,
+[data-testid="stMain"] h2,
+[data-testid="stMain"] h3,
+[data-testid="stMain"] h4,
+[data-testid="stMain"] h5,
+[data-testid="stMain"] h6 {{
   font-family: 'Plus Jakarta Sans', 'DM Sans', system-ui, sans-serif !important;
   color: var(--ink) !important;
-}
+}}
 
-section[data-testid="stSidebar"] {
+[data-testid="stMain"] [data-testid="stMarkdownContainer"] p,
+[data-testid="stMain"] [data-testid="stMarkdownContainer"] li,
+[data-testid="stMain"] [data-testid="stMarkdownContainer"] strong,
+[data-testid="stMain"] [data-testid="stMarkdownContainer"] em,
+[data-testid="stMain"] [data-testid="stWidgetLabel"] p,
+[data-testid="stMain"] [data-testid="stWidgetLabel"] label,
+[data-testid="stMain"] label,
+[data-testid="stMain"] .stCheckbox label span,
+[data-testid="stMain"] .stCheckbox p {{
+  color: var(--ink) !important;
+}}
+
+[data-testid="stMain"] [data-testid="stCaptionContainer"],
+[data-testid="stMain"] [data-testid="stCaptionContainer"] p,
+[data-testid="stMain"] [data-testid="stCaptionContainer"] span {{
+  color: var(--ink-muted) !important;
+}}
+
+[data-testid="stMain"] code {{
+  background-color: var(--surface-subtle) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.08rem 0.35rem;
+}}
+
+/* Sidebar (scoped so dropdown popovers & active pills stay legible) */
+section[data-testid="stSidebar"],
+section[data-testid="stSidebar"] > div {{
   background-color: var(--sidebar) !important;
   border-right: 1px solid var(--sidebar-line);
-}
+  color: var(--sidebar-ink) !important;
+}}
 
-section[data-testid="stSidebar"] * {
-  color: #FFFFFF;
-}
+section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p,
+section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] span,
+section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p,
+section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] label {{
+  color: var(--sidebar-ink) !important;
+}}
 
-section[data-testid="stSidebar"] .stRadio label {
+section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {{
+  color: var(--sidebar-muted) !important;
+}}
+
+section[data-testid="stSidebar"] button[kind="header"],
+section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] button {{
+  color: var(--sidebar-ink) !important;
+}}
+
+section[data-testid="stSidebar"] .stRadio div[role="radiogroup"] > label {{
   padding: 0.45rem 0.9rem;
   border-radius: 9999px;
   transition: background-color 150ms ease;
   margin-bottom: 0.25rem;
-}
+  background-color: transparent;
+}}
 
-section[data-testid="stSidebar"] .stRadio label:hover {
+section[data-testid="stSidebar"] .stRadio div[role="radiogroup"] > label p,
+section[data-testid="stSidebar"] .stRadio div[role="radiogroup"] > label span {{
+  color: var(--sidebar-ink) !important;
+}}
+
+section[data-testid="stSidebar"] .stRadio div[role="radiogroup"] > label:hover {{
   background-color: var(--sidebar-elevated);
-}
+}}
 
 section[data-testid="stSidebar"] .stRadio div[role="radiogroup"] > label[data-checked="true"],
-section[data-testid="stSidebar"] .stRadio div[role="radiogroup"] > label:has(input:checked) {
-  background-color: var(--lime) !important;
-}
+section[data-testid="stSidebar"] .stRadio div[role="radiogroup"] > label:has(input:checked) {{
+  background-color: var(--accent) !important;
+}}
 
-section[data-testid="stSidebar"] .stRadio div[role="radiogroup"] > label:has(input:checked) * {
-  color: var(--ink) !important;
+section[data-testid="stSidebar"] .stRadio div[role="radiogroup"] > label:has(input:checked) p,
+section[data-testid="stSidebar"] .stRadio div[role="radiogroup"] > label:has(input:checked) span,
+section[data-testid="stSidebar"] .stRadio div[role="radiogroup"] > label[data-checked="true"] p,
+section[data-testid="stSidebar"] .stRadio div[role="radiogroup"] > label[data-checked="true"] span {{
+  color: var(--accent-ink) !important;
   font-weight: 700 !important;
-}
+}}
 
-section[data-testid="stSidebar"] hr {
-  border-color: var(--sidebar-line);
-}
+section[data-testid="stSidebar"] div[data-baseweb="select"] > div {{
+  background-color: var(--sidebar-elevated) !important;
+  border: 1px solid var(--sidebar-line) !important;
+  color: var(--sidebar-ink) !important;
+  border-radius: 12px !important;
+}}
 
-.edu-card {
+section[data-testid="stSidebar"] div[data-baseweb="select"] span,
+section[data-testid="stSidebar"] div[data-baseweb="select"] input,
+section[data-testid="stSidebar"] div[data-baseweb="select"] svg {{
+  color: var(--sidebar-ink) !important;
+  fill: var(--sidebar-ink) !important;
+}}
+
+section[data-testid="stSidebar"] hr {{
+  border-color: var(--sidebar-line) !important;
+}}
+
+/* Inputs, textareas & selects in main area */
+[data-testid="stMain"] div[data-baseweb="input"] > div,
+[data-testid="stMain"] div[data-baseweb="base-input"],
+[data-testid="stMain"] div[data-baseweb="textarea"] > div,
+[data-testid="stMain"] textarea,
+[data-testid="stMain"] input[type="text"],
+[data-testid="stMain"] div[data-baseweb="select"] > div {{
+  background-color: var(--input-bg) !important;
+  border-color: var(--line-strong) !important;
+  color: var(--ink) !important;
+  border-radius: 12px !important;
+}}
+
+[data-testid="stMain"] textarea::placeholder,
+[data-testid="stMain"] input::placeholder {{
+  color: var(--ink-subtle) !important;
+}}
+
+[data-testid="stMain"] div[data-baseweb="select"] span,
+[data-testid="stMain"] div[data-baseweb="select"] svg {{
+  color: var(--ink) !important;
+  fill: var(--ink) !important;
+}}
+
+/* BaseWeb dropdown popover / listbox (mounted at document root) */
+div[data-baseweb="popover"],
+div[data-baseweb="popover"] > div,
+ul[role="listbox"] {{
+  background-color: var(--surface) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--line-strong) !important;
+  border-radius: 12px !important;
+}}
+
+ul[role="listbox"] li,
+li[role="option"],
+li[role="option"] span,
+li[role="option"] div {{
+  background-color: transparent !important;
+  color: var(--ink) !important;
+}}
+
+li[role="option"]:hover,
+li[role="option"][aria-selected="true"] {{
+  background-color: var(--surface-subtle) !important;
+  color: var(--ink) !important;
+}}
+
+/* Expanders */
+[data-testid="stExpander"] {{
+  background-color: var(--surface) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 16px !important;
+  overflow: hidden;
+}}
+
+[data-testid="stExpander"] summary,
+[data-testid="stExpander"] summary p,
+[data-testid="stExpander"] summary span,
+[data-testid="stExpander"] summary svg {{
+  background-color: var(--surface) !important;
+  color: var(--ink) !important;
+  fill: var(--ink) !important;
+}}
+
+[data-testid="stExpanderDetails"] {{
+  background-color: var(--surface) !important;
+  color: var(--ink) !important;
+}}
+
+/* File uploader */
+div[data-testid="stFileUploader"] {{
+  background: var(--surface) !important;
+  border: 2px dashed var(--line-strong) !important;
+  border-radius: 18px !important;
+  padding: 0.75rem !important;
+}}
+
+div[data-testid="stFileUploaderDropzone"] {{
+  background-color: var(--surface-subtle) !important;
+  border-radius: 14px !important;
+  color: var(--ink) !important;
+}}
+
+div[data-testid="stFileUploaderDropzone"] span,
+div[data-testid="stFileUploaderDropzone"] small,
+div[data-testid="stFileUploaderDropzone"] div,
+div[data-testid="stFileUploader"] [data-testid="stFileUploaderFileName"],
+div[data-testid="stFileUploader"] small {{
+  color: var(--ink) !important;
+}}
+
+div[data-testid="stFileUploaderDropzone"] button {{
+  background-color: var(--accent) !important;
+  color: var(--accent-ink) !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  font-weight: 600 !important;
+}}
+
+/* Sliders & Progress bars */
+[data-testid="stSlider"] [data-testid="stTickBarMin"],
+[data-testid="stSlider"] [data-testid="stTickBarMax"],
+[data-testid="stSlider"] p,
+[data-testid="stSlider"] span {{
+  color: var(--ink) !important;
+}}
+
+[data-testid="stProgress"] p,
+[data-testid="stProgress"] span {{
+  color: var(--ink) !important;
+}}
+
+[data-testid="stProgress"] > div > div > div {{
+  background-color: var(--progress-track) !important;
+}}
+
+[data-testid="stProgress"] > div > div > div > div {{
+  background-color: var(--accent) !important;
+}}
+
+/* Alerts (st.info / st.warning) */
+div[data-testid="stAlert"] {{
+  background-color: var(--surface-subtle) !important;
+  border: 1px solid var(--line-strong) !important;
+  border-radius: 14px !important;
+}}
+
+div[data-testid="stAlert"] p,
+div[data-testid="stAlert"] span,
+div[data-testid="stAlert"] svg {{
+  color: var(--ink) !important;
+  fill: var(--ink) !important;
+}}
+
+/* Dataframe container */
+[data-testid="stDataFrame"] {{
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}}
+
+/* Custom cards & notices */
+.edu-card {{
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 18px;
   padding: 1.15rem 1.35rem;
-  box-shadow: 0 2px 14px rgba(22, 23, 34, 0.035);
+  box-shadow: var(--shadow);
   margin-bottom: 0.9rem;
-}
+  color: var(--ink);
+}}
 
-.edu-hero {
+.edu-hero {{
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 20px;
   padding: 1.25rem 1.5rem;
-  box-shadow: 0 2px 14px rgba(22, 23, 34, 0.035);
+  box-shadow: var(--shadow);
   margin-bottom: 1rem;
   display: flex;
   gap: 1rem;
   align-items: flex-start;
-}
+  color: var(--ink);
+}}
 
-.edu-hero-icon {
+.edu-hero-icon {{
   width: 44px;
   height: 44px;
   border-radius: 9999px;
@@ -129,23 +657,24 @@ section[data-testid="stSidebar"] hr {
   justify-content: center;
   font-size: 1.3rem;
   flex-shrink: 0;
-}
+}}
 
-.edu-kpi {
+.edu-kpi {{
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 18px;
   padding: 1.1rem 1.25rem;
-  box-shadow: 0 2px 14px rgba(22, 23, 34, 0.035);
-}
+  box-shadow: var(--shadow);
+  color: var(--ink);
+}}
 
-.edu-kpi-label {
+.edu-kpi-label {{
   font-size: 0.78rem;
   font-weight: 500;
   color: var(--ink-muted);
-}
+}}
 
-.edu-kpi-value {
+.edu-kpi-value {{
   font-family: 'IBM Plex Mono', monospace;
   font-size: 1.6rem;
   font-weight: 700;
@@ -153,111 +682,130 @@ section[data-testid="stSidebar"] hr {
   font-variant-numeric: tabular-nums;
   margin-top: 0.35rem;
   line-height: 1.2;
-}
+}}
 
-.edu-kpi-sub {
+.edu-kpi-sub {{
   font-size: 0.76rem;
   font-weight: 600;
   margin-top: 0.35rem;
   font-variant-numeric: tabular-nums;
-}
+  color: var(--ink-muted);
+}}
 
-.edu-pill-lime {
+.edu-pill-lime {{
   display: inline-block;
-  background: var(--lime);
-  color: var(--ink);
+  background: var(--accent);
+  color: var(--accent-ink);
   border-radius: 9999px;
   padding: 0.15rem 0.65rem;
   font-size: 0.75rem;
   font-weight: 700;
   font-family: 'IBM Plex Mono', monospace;
-}
+}}
 
-.edu-notice {
+.edu-notice {{
   border-radius: 16px;
   padding: 0.85rem 1.1rem;
   font-size: 0.85rem;
   margin-bottom: 1rem;
-}
+  line-height: 1.5;
+}}
 
-.edu-notice-lavender {
+.edu-notice code {{
+  background: rgba(127, 127, 127, 0.16) !important;
+  color: inherit !important;
+  border: none !important;
+}}
+
+.edu-notice-lavender {{
   background: var(--lavender-soft);
-  border: 1px solid rgba(109, 92, 231, 0.18);
-  color: var(--ink);
-}
+  border: 1px solid var(--lavender-border);
+  color: var(--lavender-ink);
+}}
 
-.edu-notice-peach {
+.edu-notice-peach {{
   background: var(--peach-soft);
-  border: 1px solid rgba(224, 122, 95, 0.25);
-  color: var(--ink);
-}
+  border: 1px solid var(--peach-border);
+  color: var(--peach-ink);
+}}
 
-.edu-notice-mint {
+.edu-notice-mint {{
   background: var(--mint-soft);
-  border: 1px solid rgba(45, 106, 79, 0.2);
+  border: 1px solid var(--mint-border);
   color: var(--mint-ink);
-}
+}}
 
-.edu-notice-coral {
+.edu-notice-coral {{
   background: var(--coral-soft);
-  border: 1px solid rgba(231, 111, 81, 0.25);
+  border: 1px solid var(--coral-border);
   color: var(--coral-ink);
-}
+}}
 
-.edu-result-box {
+.edu-result-box {{
   border-radius: 18px;
   padding: 1.15rem 1.35rem;
   margin-bottom: 1rem;
-}
+  border: 1px solid var(--line);
+}}
 
-.stButton > button, .stDownloadButton > button {
+/* Buttons */
+.stButton > button, .stDownloadButton > button {{
   border-radius: 9999px !important;
   font-weight: 600 !important;
   font-size: 0.82rem !important;
-  border: 1px solid var(--line) !important;
-  padding: 0.42rem 1.1rem !important;
-}
-
-.stButton > button[kind="primary"] {
-  background-color: var(--lime) !important;
+  background-color: var(--surface) !important;
   color: var(--ink) !important;
+  border: 1px solid var(--line-strong) !important;
+  padding: 0.42rem 1.1rem !important;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}}
+
+.stButton > button:hover, .stDownloadButton > button:hover {{
+  background-color: var(--surface-subtle) !important;
+  border-color: var(--accent) !important;
+  color: var(--ink) !important;
+}}
+
+.stButton > button p, .stDownloadButton > button p,
+.stButton > button span, .stDownloadButton > button span {{
+  color: inherit !important;
+}}
+
+.stButton > button[kind="primary"] {{
+  background-color: var(--accent) !important;
+  color: var(--accent-ink) !important;
   border: none !important;
-}
+}}
 
-.stButton > button[kind="primary"]:hover {
-  background-color: var(--lime-hover) !important;
-}
+.stButton > button[kind="primary"]:hover {{
+  background-color: var(--accent-hover) !important;
+  color: var(--accent-ink) !important;
+}}
 
-div[data-testid="stFileUploader"] {
-  background: var(--surface);
-  border: 2px dashed #D8DCE5;
-  border-radius: 18px;
-  padding: 0.75rem;
-}
-
-.sidebar-brand {
+/* Sidebar brand & footer */
+.sidebar-brand {{
   display: flex;
   align-items: center;
   gap: 0.65rem;
   padding: 0.3rem 0.2rem 1rem 0.2rem;
   border-bottom: 1px solid var(--sidebar-line);
-  margin-bottom: 1rem;
-}
+  margin-bottom: 0.9rem;
+}}
 
-.sidebar-brand-icon {
+.sidebar-brand-icon {{
   width: 34px;
   height: 34px;
   border-radius: 9999px;
-  background: var(--lime);
-  color: var(--ink);
+  background: var(--accent);
+  color: var(--accent-ink);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.1rem;
   flex-shrink: 0;
-}
+}}
 
-.sidebar-badge {
+.sidebar-badge {{
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -269,10 +817,12 @@ div[data-testid="stFileUploader"] {
   padding: 0 6px;
   font-size: 0.7rem;
   font-weight: 700;
-}
+}}
 </style>
 """
-st.markdown(EDUPLEX_CSS, unsafe_allow_html=True)
+
+
+st.markdown(build_theme_css(THEME), unsafe_allow_html=True)
 
 # ---------------------------------------------------------------------------
 # Constants & Indonesian NLP Pipeline (ported from Google Colab script)
@@ -928,7 +1478,7 @@ if "predict_input" not in st.session_state:
     st.session_state.predict_input = QUICK_EXAMPLES["Positif"]
 
 
-def plot_cm_figure(cm: np.ndarray, title: str, accent: str) -> go.Figure:
+def plot_cm_figure(cm: np.ndarray, title: str, accent: str, theme: dict = THEME) -> go.Figure:
     z_text = []
     for r in range(4):
         r_sum = cm[r].sum()
@@ -938,11 +1488,7 @@ def plot_cm_figure(cm: np.ndarray, title: str, accent: str) -> go.Figure:
             row_t.append(f"<b>{cm[r, c]}</b><br><span style='font-size:10px'>{pct}%</span>")
         z_text.append(row_t)
 
-    if accent == "bert":
-        colorscale = [[0.0, "#F6F7FA"], [0.45, "#E8F9B3"], [1.0, "#C8F159"]]
-    else:
-        colorscale = [[0.0, "#F6F7FA"], [0.45, "#E2E4EC"], [1.0, "#B4B9CB"]]
-
+    colorscale = theme["cm_bert_scale"] if accent == "bert" else theme["cm_gru_scale"]
     disp = [LABEL_DISPLAY[l] for l in LABELS]
     fig = go.Figure(
         data=go.Heatmap(
@@ -951,43 +1497,52 @@ def plot_cm_figure(cm: np.ndarray, title: str, accent: str) -> go.Figure:
             y=disp,
             text=z_text,
             texttemplate="%{text}",
-            textfont=dict(color="#161722", size=12),
+            textfont=dict(color=theme["cm_text_color"], size=12),
             colorscale=colorscale,
             showscale=False,
             hovertemplate="Aktual: %{y}<br>Prediksi: %{x}<br>Jumlah: %{z}<extra></extra>",
         )
     )
     fig.update_layout(
-        title=dict(text=title, font=dict(size=14, family="Plus Jakarta Sans", color="#161722")),
+        title=dict(text=title, font=dict(size=14, family="Plus Jakarta Sans", color=theme["ink"])),
         xaxis_title="Prediksi",
         yaxis_title="Aktual",
-        yaxis=dict(autorange="reversed"),
+        xaxis=dict(color=theme["ink"], gridcolor=theme["grid"], linecolor=theme["line"]),
+        yaxis=dict(autorange="reversed", color=theme["ink"], gridcolor=theme["grid"], linecolor=theme["line"]),
         margin=dict(l=20, r=20, t=44, b=20),
         height=310,
-        paper_bgcolor="white",
-        plot_bgcolor="white",
-        font=dict(family="DM Sans", color="#161722"),
+        paper_bgcolor=theme["surface"],
+        plot_bgcolor=theme["surface"],
+        font=dict(family="DM Sans", color=theme["ink"]),
+        hoverlabel=dict(bgcolor=theme["tooltip_bg"], font_color=theme["tooltip_ink"], bordercolor=theme["line_strong"]),
     )
     return fig
 
 
-def style_plotly(fig: go.Figure, height: int = 290) -> go.Figure:
+def style_plotly(fig: go.Figure, height: int = 290, theme: dict = THEME) -> go.Figure:
     fig.update_layout(
         height=height,
         margin=dict(l=16, r=16, t=24, b=16),
-        paper_bgcolor="white",
-        plot_bgcolor="white",
-        font=dict(family="DM Sans", color="#161722"),
-        hoverlabel=dict(bgcolor="#161722", font_color="#FFFFFF", bordercolor="#28293B"),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
-        xaxis=dict(gridcolor="#ECEEF2", linecolor="#ECEEF2"),
-        yaxis=dict(gridcolor="#ECEEF2", linecolor="#ECEEF2"),
+        paper_bgcolor=theme["surface"],
+        plot_bgcolor=theme["surface"],
+        font=dict(family="DM Sans", color=theme["ink"]),
+        hoverlabel=dict(bgcolor=theme["tooltip_bg"], font_color=theme["tooltip_ink"], bordercolor=theme["line_strong"]),
+        legend=dict(
+            orientation="h",
+            yanchor="bottom",
+            y=1.02,
+            xanchor="right",
+            x=1,
+            font=dict(color=theme["ink"]),
+        ),
+        xaxis=dict(gridcolor=theme["grid"], linecolor=theme["line"], tickfont=dict(color=theme["ink"]), title_font=dict(color=theme["ink"])),
+        yaxis=dict(gridcolor=theme["grid"], linecolor=theme["line"], tickfont=dict(color=theme["ink"]), title_font=dict(color=theme["ink"])),
     )
     return fig
 
 
 # ---------------------------------------------------------------------------
-# Sidebar Navigation (Eduplex Charcoal + Electric Lime Pills)
+# Sidebar Navigation & Theme Switcher
 # ---------------------------------------------------------------------------
 active_files = sum(
     bool(x) for x in [st.session_state.raw_source, st.session_state.pred_source, st.session_state.comp_source]
@@ -995,12 +1550,12 @@ active_files = sum(
 
 with st.sidebar:
     st.markdown(
-        """
+        f"""
         <div class="sidebar-brand">
           <div class="sidebar-brand-icon">🌱</div>
           <div>
-            <div style="font-weight:700;font-size:0.95rem;line-height:1.2;">Sarana <span style="color:#C8F159;">Farm</span></div>
-            <div style="font-size:0.68rem;color:#9CA3AF;margin-top:2px;">Sentimen GRU &amp; DistilBERT</div>
+            <div style="font-weight:700;font-size:0.95rem;line-height:1.2;color:{THEME['sidebar_ink']};">Sarana <span style="color:{THEME['accent']};">Farm</span></div>
+            <div style="font-size:0.68rem;color:{THEME['sidebar_muted']};margin-top:2px;">Sentimen GRU &amp; DistilBERT</div>
           </div>
         </div>
         """,
@@ -1012,14 +1567,17 @@ with st.sidebar:
         label_visibility="collapsed",
     )
     st.markdown("---")
+    st.selectbox("Tema Tampilan", list(THEMES.keys()), key="theme_name")
+    st.caption(f"Aktif: {THEME['mode_label']}")
+    st.markdown("---")
     badge_html = f'<span class="sidebar-badge">{active_files}</span>' if active_files > 0 else ""
     status_txt = f"{active_files} berkas aktif" if active_files > 0 else "Data contoh aktif"
     st.markdown(
         f"""
-        <div style="font-size:0.78rem;display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-size:0.78rem;display:flex;justify-content:space-between;align-items:center;color:{THEME['sidebar_ink']};">
           <span style="font-weight:600;">{status_txt}</span>{badge_html}
         </div>
-        <div style="font-size:0.7rem;color:#9CA3AF;margin-top:3px;">Tema Farm · GRU &amp; DistilBERT</div>
+        <div style="font-size:0.7rem;color:{THEME['sidebar_muted']};margin-top:3px;">Tema Farm · GRU &amp; DistilBERT</div>
         """,
         unsafe_allow_html=True,
     )
@@ -1049,20 +1607,20 @@ if st.session_state.comparison_df is not None and len(st.session_state.compariso
 # ---------------------------------------------------------------------------
 if page == "Ringkasan":
     st.markdown(
-        """
+        f"""
         <div class="edu-hero">
           <div class="edu-hero-icon">🌱</div>
           <div>
-            <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:1.15rem;font-weight:700;color:#161722;">
+            <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:1.15rem;font-weight:700;color:var(--ink);">
               Analisis Sentimen Ulasan Produk Sarana Farm Menggunakan GRU dan DistilBERT
             </div>
-            <div style="font-size:0.84rem;color:#6B7280;margin-top:4px;line-height:1.5;">
-              Berfokus pada tema <strong style="color:#161722;">farm</strong> — mengklasifikasikan ulasan produk sarana pertanian dan peternakan
+            <div style="font-size:0.84rem;color:var(--ink-muted);margin-top:4px;line-height:1.5;">
+              Berfokus pada tema <strong style="color:var(--ink);">farm</strong> — mengklasifikasikan ulasan produk sarana pertanian dan peternakan
               (pupuk, benih, pakan, nutrisi, pestisida, dan alat farm) ke dalam 4 kelas sentimen:
-              <span style="color:#2D6A4F;font-weight:600;">Positif</span>,
-              <span style="color:#6D5CE7;font-weight:600;">Netral</span>,
-              <span style="color:#C2412C;font-weight:600;">Negatif</span>, dan
-              <span style="color:#B85C42;font-weight:600;">Others</span>.
+              <span style="color:{THEME['label_text']['positive']};font-weight:600;">Positif</span>,
+              <span style="color:{THEME['label_text']['neutral']};font-weight:600;">Netral</span>,
+              <span style="color:{THEME['label_text']['negative']};font-weight:600;">Negatif</span>, dan
+              <span style="color:{THEME['label_text']['others']};font-weight:600;">Others</span>.
             </div>
           </div>
         </div>
@@ -1106,21 +1664,21 @@ if page == "Ringkasan":
         st.markdown(
             f'<div class="edu-kpi"><div class="edu-kpi-label">F1 Macro DistilBERT</div>'
             f'<div class="edu-kpi-value">{m_bert["f1_macro"]:.4f}</div>'
-            f'<div class="edu-kpi-sub" style="color:#2D6A4F;">{delta_f1:+.4f} selisih</div></div>',
+            f'<div class="edu-kpi-sub" style="color:{THEME["label_text"]["positive"]};">{delta_f1:+.4f} selisih</div></div>',
             unsafe_allow_html=True,
         )
     with k3:
         st.markdown(
             f'<div class="edu-kpi"><div class="edu-kpi-label">F1 Macro BiGRU</div>'
             f'<div class="edu-kpi-value">{m_gru["f1_macro"]:.4f}</div>'
-            f'<div class="edu-kpi-sub" style="color:#E07A5F;">Akurasi {m_gru["accuracy"]*100:.1f}%</div></div>',
+            f'<div class="edu-kpi-sub" style="color:{THEME["label_text"]["others"]};">Akurasi {m_gru["accuracy"]*100:.1f}%</div></div>',
             unsafe_allow_html=True,
         )
     with k4:
         st.markdown(
             f'<div class="edu-kpi"><div class="edu-kpi-label">Kesepakatan Model</div>'
             f'<div class="edu-kpi-value">{ag["agreement_rate"]*100:.1f}%</div>'
-            f'<div class="edu-kpi-sub" style="color:#6D5CE7;">{m_bert["test_samples"]} data uji · τ={st.session_state.tau:.2f}</div></div>',
+            f'<div class="edu-kpi-sub" style="color:{THEME["label_text"]["neutral"]};">{m_bert["test_samples"]} data uji · τ={st.session_state.tau:.2f}</div></div>',
             unsafe_allow_html=True,
         )
 
@@ -1132,8 +1690,8 @@ if page == "Ringkasan":
         gru_vals = [m_gru["accuracy"], m_gru["precision_macro"], m_gru["recall_macro"], m_gru["f1_macro"], m_gru["f1_weighted"]]
         bert_vals = [m_bert["accuracy"], m_bert["precision_macro"], m_bert["recall_macro"], m_bert["f1_macro"], m_bert["f1_weighted"]]
         fig_bar = go.Figure(data=[
-            go.Bar(name="BiGRU", x=metric_names, y=gru_vals, marker_color="#161722"),
-            go.Bar(name="DistilBERT", x=metric_names, y=bert_vals, marker_color="#C8F159", marker_line_color="#A7D136", marker_line_width=1),
+            go.Bar(name="BiGRU", x=metric_names, y=gru_vals, marker_color=THEME["bar_primary"]),
+            go.Bar(name="DistilBERT", x=metric_names, y=bert_vals, marker_color=THEME["bar_accent"], marker_line_color=THEME["bar_accent_line"], marker_line_width=1),
         ])
         fig_bar.update_layout(barmode="group", yaxis_range=[0, 1])
         st.plotly_chart(style_plotly(fig_bar, 290), use_container_width=True)
@@ -1141,8 +1699,8 @@ if page == "Ringkasan":
     with c2:
         st.markdown("#### Validation Loss per Epoch")
         fig_loss = go.Figure()
-        fig_loss.add_trace(go.Scatter(x=SAMPLE_GRU_HIST["epoch"], y=SAMPLE_GRU_HIST["val_loss"], name="BiGRU", line=dict(color="#161722", width=2.5)))
-        fig_loss.add_trace(go.Scatter(x=SAMPLE_BERT_HIST["epoch"], y=SAMPLE_BERT_HIST["val_loss"], name="DistilBERT", line=dict(color="#6D5CE7", width=2.5), marker=dict(color="#C8F159", size=8, line=dict(color="#161722", width=1.5))))
+        fig_loss.add_trace(go.Scatter(x=SAMPLE_GRU_HIST["epoch"], y=SAMPLE_GRU_HIST["val_loss"], name="BiGRU", line=dict(color=THEME["bar_primary"], width=2.5)))
+        fig_loss.add_trace(go.Scatter(x=SAMPLE_BERT_HIST["epoch"], y=SAMPLE_BERT_HIST["val_loss"], name="DistilBERT", line=dict(color=THEME["line_secondary"], width=2.5), marker=dict(color=THEME["bar_accent"], size=8, line=dict(color=THEME["line_marker_border"], width=1.5))))
         fig_loss.update_layout(xaxis_title="Epoch")
         st.plotly_chart(style_plotly(fig_loss, 290), use_container_width=True)
 
@@ -1177,11 +1735,11 @@ elif page == "Distribusi Data":
 
     c_ctrl1, c_ctrl2, c_ctrl3, c_ctrl4 = st.columns(4)
     with c_ctrl1:
-        st.markdown(f'<div class="edu-kpi"><div class="edu-kpi-label">Total Baris Mentah</div><div class="edu-kpi-value">{summary["raw_count"]:,}</div><div class="edu-kpi-sub" style="color:#6D5CE7;">{src_name}</div></div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="edu-kpi"><div class="edu-kpi-label">Total Baris Mentah</div><div class="edu-kpi-value">{summary["raw_count"]:,}</div><div class="edu-kpi-sub" style="color:{THEME["label_text"]["neutral"]};">{src_name}</div></div>', unsafe_allow_html=True)
     with c_ctrl2:
-        st.markdown(f'<div class="edu-kpi"><div class="edu-kpi-label">Data Bersih (Unik)</div><div class="edu-kpi-value">{summary["after_dedup"]:,}</div><div class="edu-kpi-sub" style="color:#2D6A4F;">{summary["duplicates_removed"]:,} duplikat dihapus</div></div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="edu-kpi"><div class="edu-kpi-label">Data Bersih (Unik)</div><div class="edu-kpi-value">{summary["after_dedup"]:,}</div><div class="edu-kpi-sub" style="color:{THEME["label_text"]["positive"]};">{summary["duplicates_removed"]:,} duplikat dihapus</div></div>', unsafe_allow_html=True)
     with c_ctrl3:
-        st.markdown(f'<div class="edu-kpi"><div class="edu-kpi-label">Konflik Label</div><div class="edu-kpi-value">{summary["conflict_groups"]:,}</div><div class="edu-kpi-sub" style="color:#E07A5F;">{summary["filtered_short"]:,} kosong/pendek</div></div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="edu-kpi"><div class="edu-kpi-label">Konflik Label</div><div class="edu-kpi-value">{summary["conflict_groups"]:,}</div><div class="edu-kpi-sub" style="color:{THEME["label_text"]["others"]};">{summary["filtered_short"]:,} kosong/pendek</div></div>', unsafe_allow_html=True)
 
     with st.expander("Atur Penyeimbangan Data (Oversampling & Bobot Kelas)", expanded=False):
         o1, o2, o3, o4 = st.columns(4)
@@ -1192,7 +1750,7 @@ elif page == "Distribusi Data":
 
     split = compute_split_and_weights(summary["class_counts"], enable_os, ratio, max_orig, w_power)
     with c_ctrl4:
-        st.markdown(f'<div class="edu-kpi"><div class="edu-kpi-label">Train Seimbang</div><div class="edu-kpi-value">{split["train_bal_total"]:,}</div><div class="edu-kpi-sub" style="color:#161722;">+{split["synth_total"]:,} sintetis</div></div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="edu-kpi"><div class="edu-kpi-label">Train Seimbang</div><div class="edu-kpi-value">{split["train_bal_total"]:,}</div><div class="edu-kpi-sub" style="color:var(--ink);">+{split["synth_total"]:,} sintetis</div></div>', unsafe_allow_html=True)
 
     st.write("")
     ch1, ch2 = st.columns([5, 7])
@@ -1201,7 +1759,7 @@ elif page == "Distribusi Data":
         fig_dist = go.Figure(go.Bar(
             x=[LABEL_DISPLAY[l] for l in LABELS],
             y=[summary["class_counts"][l] for l in LABELS],
-            marker_color=[LABEL_COLORS[l] for l in LABELS],
+            marker_color=[THEME["label_colors"][l] for l in LABELS],
         ))
         st.plotly_chart(style_plotly(fig_dist, 280), use_container_width=True)
 
@@ -1209,10 +1767,10 @@ elif page == "Distribusi Data":
         st.markdown(f"#### Pembagian Data 70% / 15% / 15% (Train: {split['train_orig_total']:,} · Val: {split['val_total']:,} · Test: {split['test_total']:,})")
         disp = [LABEL_DISPLAY[l] for l in LABELS]
         fig_sp = go.Figure(data=[
-            go.Bar(name="Train Asal", x=disp, y=[split["train_orig"][l] for l in LABELS], marker_color="#161722"),
-            go.Bar(name="Sintetis (+)", x=disp, y=[split["synth"][l] for l in LABELS], marker_color="#C8F159", marker_line_color="#A7D136", marker_line_width=1),
-            go.Bar(name="Val", x=disp, y=[split["val"][l] for l in LABELS], marker_color="#6D5CE7"),
-            go.Bar(name="Test", x=disp, y=[split["test"][l] for l in LABELS], marker_color="#E07A5F"),
+            go.Bar(name="Train Asal", x=disp, y=[split["train_orig"][l] for l in LABELS], marker_color=THEME["bar_primary"]),
+            go.Bar(name="Sintetis (+)", x=disp, y=[split["synth"][l] for l in LABELS], marker_color=THEME["bar_accent"], marker_line_color=THEME["bar_accent_line"], marker_line_width=1),
+            go.Bar(name="Val", x=disp, y=[split["val"][l] for l in LABELS], marker_color=THEME["label_colors"]["neutral"]),
+            go.Bar(name="Test", x=disp, y=[split["test"][l] for l in LABELS], marker_color=THEME["label_colors"]["others"]),
         ])
         fig_sp.update_layout(barmode="group")
         st.plotly_chart(style_plotly(fig_sp, 280), use_container_width=True)
@@ -1263,7 +1821,7 @@ elif page == "Analisis Error":
         ek1, ek2, ek3 = st.columns(3)
         ek1.markdown(f'<div class="edu-kpi"><div class="edu-kpi-label">Akurasi</div><div class="edu-kpi-value">{acc_err*100:.1f}%</div></div>', unsafe_allow_html=True)
         ek2.markdown(f'<div class="edu-kpi"><div class="edu-kpi-label">Avg Loss</div><div class="edu-kpi-value">{avg_loss:.3f}</div></div>', unsafe_allow_html=True)
-        ek3.markdown(f'<div class="edu-kpi"><div class="edu-kpi-label">Salah Tebak</div><div class="edu-kpi-value" style="color:#C2412C;">{wrong_cnt}</div></div>', unsafe_allow_html=True)
+        ek3.markdown(f'<div class="edu-kpi"><div class="edu-kpi-label">Salah Tebak</div><div class="edu-kpi-value" style="color:{THEME["label_text"]["negative"]};">{wrong_cnt}</div></div>', unsafe_allow_html=True)
 
     st.write("")
     ef1, ef2, ef3 = st.columns([2, 1, 1])
@@ -1308,14 +1866,14 @@ elif page == "Coba Prediksi":
     with right:
         st.markdown(
             f"""
-            <div class="edu-result-box" style="background:{LABEL_SOFT_BG[pred]};">
-              <div style="font-size:0.78rem;color:#6B7280;font-weight:500;">Hasil Prediksi</div>
+            <div class="edu-result-box" style="background:{THEME['label_soft_bg'][pred]};">
+              <div style="font-size:0.78rem;color:var(--ink-muted);font-weight:500;">Hasil Prediksi</div>
               <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:4px;">
-                <span style="font-family:'Plus Jakarta Sans',sans-serif;font-size:1.9rem;font-weight:700;color:{LABEL_TEXT_COLORS[pred]};">{LABEL_DISPLAY[pred]}</span>
-                <span style="font-family:'IBM Plex Mono',monospace;font-size:1.3rem;font-weight:700;color:{LABEL_TEXT_COLORS[pred]};">{res['confidence']*100:.1f}%</span>
+                <span style="font-family:'Plus Jakarta Sans',sans-serif;font-size:1.9rem;font-weight:700;color:{THEME['label_text'][pred]};">{LABEL_DISPLAY[pred]}</span>
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:1.3rem;font-weight:700;color:{THEME['label_text'][pred]};">{res['confidence']*100:.1f}%</span>
               </div>
-              <div style="font-size:0.78rem;color:#6B7280;margin-top:6px;">
-                Skor: <strong>{res['rule_score']:.2f}</strong> · Positif: <span style="color:#2D6A4F;font-weight:600;">{res['pos_score']:.1f}</span> · Negatif: <span style="color:#C2412C;font-weight:600;">{res['neg_score']:.1f}</span>
+              <div style="font-size:0.78rem;color:var(--ink-muted);margin-top:6px;">
+                Skor: <strong style="color:var(--ink);">{res['rule_score']:.2f}</strong> · Positif: <span style="color:{THEME['label_text']['positive']};font-weight:600;">{res['pos_score']:.1f}</span> · Negatif: <span style="color:{THEME['label_text']['negative']};font-weight:600;">{res['neg_score']:.1f}</span>
               </div>
             </div>
             """,
@@ -1338,8 +1896,8 @@ elif page == "Coba Prediksi":
             x=imp_df["impact"],
             y=imp_df["token"],
             orientation="h",
-            marker_color=["#C8F159" if v >= 0 else "#E76F51" for v in imp_df["impact"]],
-            marker_line_color=["#A7D136" if v >= 0 else "#C2412C" for v in imp_df["impact"]],
+            marker_color=[THEME["bar_pos"] if v >= 0 else THEME["bar_neg"] for v in imp_df["impact"]],
+            marker_line_color=[THEME["bar_pos_line"] if v >= 0 else THEME["bar_neg_line"] for v in imp_df["impact"]],
             marker_line_width=1,
         ))
         fig_imp.update_layout(yaxis=dict(autorange="reversed"))
@@ -1461,8 +2019,8 @@ elif page == "Impor Data":
     for i, (grp, param, val) in enumerate(hps):
         with hp_cols[i % 3]:
             st.markdown(
-                f'<div class="edu-card"><div style="font-size:0.72rem;color:#9CA3AF;">{grp}</div>'
-                f'<div style="font-weight:700;font-size:0.86rem;margin-top:2px;">{param}</div>'
-                f'<div style="font-size:0.78rem;color:#6B7280;margin-top:2px;">{val}</div></div>',
+                f'<div class="edu-card"><div style="font-size:0.72rem;color:var(--ink-subtle);">{grp}</div>'
+                f'<div style="font-weight:700;font-size:0.86rem;color:var(--ink);margin-top:2px;">{param}</div>'
+                f'<div style="font-size:0.78rem;color:var(--ink-muted);margin-top:2px;">{val}</div></div>',
                 unsafe_allow_html=True,
             )
