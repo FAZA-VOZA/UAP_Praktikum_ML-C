@@ -1,0 +1,6 @@
+{
+  "name": "Sentimen UAP Dashboard",
+  "description": "Dashboard analisis sentimen 4 kelas ulasan produk pertanian (BiGRU vs DistilBERT) dengan prapemrosesan Bahasa Indonesia, kalibrasi threshold, analisis error, dan prediksi interaktif.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,154 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Eduplex Surfaces & Backdrop */
+  --color-canvas: #fbfbfd;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f3f4f8;
+  --color-backdrop: #c8b6ff;
+
+  /* Eduplex Dark Sidebar Accent Surface */
+  --color-sidebar: #161722;
+  --color-sidebar-elevated: #212232;
+  --color-sidebar-line: #28293b;
+  --color-sidebar-ink: #ffffff;
+  --color-sidebar-muted: #9ca3af;
+
+  /* Eduplex Text Hierarchy */
+  --color-ink: #161722;
+  --color-ink-muted: #6b7280;
+  --color-ink-subtle: #9ca3af;
+
+  /* Eduplex Borders & Dividers */
+  --color-line: #eceef2;
+  --color-line-strong: #d8dce5;
+
+  /* Eduplex Primary Electric Lime Accent */
+  --color-accent: #c8f159;
+  --color-accent-hover: #d4f85e;
+  --color-accent-strong: #a7d136;
+  --color-accent-ink: #161722;
+  --color-accent-soft: #f2fbd6;
+
+  /* Eduplex Secondary Pastel Accents */
+  --color-lavender-soft: #eae4ff;
+  --color-lavender-ink: #6d5ce7;
+  --color-mint-soft: #e4f6e8;
+  --color-mint-ink: #2d6a4f;
+  --color-peach-soft: #fff0e5;
+  --color-peach-ink: #e07a5f;
+  --color-coral: #e76f51;
+  --color-coral-soft: #fdeee9;
+  --color-coral-ink: #c2412c;
+
+  /* Model Comparison Tokens (Charcoal default, Electric Lime highlight) */
+  --color-gru: #161722;
+  --color-bert: #c8f159;
+}
+
+:root {
+  --shadow-card: 0 2px 14px rgba(22, 23, 34, 0.035);
+  --shadow-tooltip: 0 10px 28px rgba(22, 23, 34, 0.22);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+}
+
+.eduplex-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: 1.125rem;
+  box-shadow: var(--shadow-card);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+input[type="range"].studio-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: #eceef2;
+  outline: none;
+}
+
+input[type="range"].studio-slider:focus-visible {
+  box-shadow: 0 0 0 3px rgba(200, 241, 89, 0.55);
+}
+
+input[type="range"].studio-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #161722;
+  border: 2.5px solid #c8f159;
+  box-shadow: 0 2px 6px rgba(22, 23, 34, 0.25);
+  cursor: pointer;
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+input[type="range"].studio-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+}
+
+input[type="range"].studio-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #161722;
+  border: 2.5px solid #c8f159;
+  box-shadow: 0 2px 6px rgba(22, 23, 34, 0.25);
+  cursor: pointer;
+}
+
+/* Recharts tooltip polish matching dark charcoal Eduplex popover */
+.recharts-default-tooltip {
+  background-color: #161722 !important;
+  border: 1px solid #28293b !important;
+  border-radius: 14px !important;
+  box-shadow: var(--shadow-tooltip) !important;
+  color: #ffffff !important;
+}
+
+.recharts-tooltip-label {
+  color: #c8f159 !important;
+  font-weight: 600 !important;
+  margin-bottom: 2px !important;
+}
+
+.recharts-tooltip-item {
+  color: #ffffff !important;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
