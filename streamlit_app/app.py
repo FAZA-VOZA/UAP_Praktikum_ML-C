@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import csv
+import io
 import json
 import math
 import re
@@ -1361,13 +1363,94 @@ def find_col(cols: List[str], candidates: List[str]) -> Optional[str]:
     return None
 
 
+def decode_uploaded_bytes(raw_bytes: bytes) -> str:
+    for enc in ("utf-8-sig", "utf-8", "cp1252", "latin-1"):
+        try:
+            return raw_bytes.decode(enc)
+        except UnicodeDecodeError:
+            continue
+    return raw_bytes.decode("utf-8", errors="replace")
+
+
+def detect_csv_delimiter(text: str) -> str:
+    lines = [ln for ln in text.splitlines()[:80] if ln.strip()]
+    if not lines:
+        return ","
+    sample = "\n".join(lines)
+    candidates = [",", ";", "\t", "|"]
+    best_delim = ","
+    best_score = (-1.0, -1.0, 0, -999)
+    for idx, delim in enumerate(candidates):
+        try:
+            rows = list(csv.reader(io.StringIO(sample), delimiter=delim))
+        except csv.Error:
+            continue
+        widths = [len(r) for r in rows if r and any(cell.strip() for cell in r)]
+        if not widths:
+            continue
+        header_w = widths[0]
+        if header_w < 2:
+            continue
+        common_w, common_cnt = Counter(widths).most_common(1)[0]
+        if common_w < 2:
+            continue
+        consistency = common_cnt / len(widths)
+        exact_header_match = sum(1 for w in widths if w == header_w) / len(widths)
+        score = (round(exact_header_match, 3), round(consistency, 3), header_w, -idx)
+        if score > best_score:
+            best_score = score
+            best_delim = delim
+    return best_delim
+
+
 def read_uploaded_table(uploaded_file) -> pd.DataFrame:
     name = uploaded_file.name.lower()
+    raw_bytes = uploaded_file.getvalue() if hasattr(uploaded_file, "getvalue") else uploaded_file.read()
+    if not raw_bytes:
+        raise ValueError("Berkas kosong.")
+
     if name.endswith((".xlsx", ".xls")):
-        df = pd.read_excel(uploaded_file)
+        df = pd.read_excel(io.BytesIO(raw_bytes))
     else:
-        df = pd.read_csv(uploaded_file, sep=None, engine="python", encoding="utf-8-sig")
+        text = decode_uploaded_bytes(raw_bytes)
+        if not text.strip():
+            raise ValueError("Isi berkas CSV kosong.")
+        delim = detect_csv_delimiter(text)
+        df = None
+        last_err: Optional[Exception] = None
+        try:
+            df = pd.read_csv(io.StringIO(text), sep=delim, low_memory=False)
+        except Exception as exc:
+            last_err = exc
+        if df is None or len(df.columns) == 0:
+            try:
+                df = pd.read_csv(io.StringIO(text), sep=delim, engine="python", on_bad_lines="skip")
+            except Exception as exc:
+                last_err = exc
+        if df is None or len(df.columns) == 0:
+            # Final fallback for single-column or irregularly quoted CSVs
+            try:
+                rows = list(csv.reader(io.StringIO(text), delimiter=delim))
+                if rows:
+                    header = [str(h).replace("\ufeff", "").strip() for h in rows[0]]
+                    body = rows[1:]
+                    if len(header) == 1:
+                        merged = [[delim.join(r).strip()] for r in body if any(c.strip() for c in r)]
+                        df = pd.DataFrame(merged, columns=header)
+                    else:
+                        target_w = len(header)
+                        fixed = [r[:target_w] + [""] * max(0, target_w - len(r)) for r in body if r]
+                        df = pd.DataFrame(fixed, columns=header)
+            except Exception as exc:
+                last_err = exc
+        if df is None or len(df.columns) == 0:
+            raise ValueError(f"Format CSV tidak dapat dibaca ({last_err}).")
+
     df.columns = [str(c).replace("\ufeff", "").strip() for c in df.columns]
+    if len(df.columns) > 1:
+        non_empty_cols = [c for c in df.columns if not (c.startswith("Unnamed:") and df[c].isna().all())]
+        if non_empty_cols:
+            df = df[non_empty_cols]
     return df
 
 
@@ -1914,83 +1997,99 @@ elif page == "Impor Data":
     append_mode = st.checkbox("Tambahkan ke dataset saat ini (jangan timpa)", value=False)
     uploads = st.file_uploader("Pilih berkas", type=["csv", "xlsx", "xls", "json"], accept_multiple_files=True, label_visibility="collapsed")
 
-    if uploads:
-        raw_texts_acc, raw_labels_acc, raw_names = [], [], []
-        messages, errors = [], []
-        prog = st.progress(0, text="Memproses berkas...")
-        for i, f in enumerate(uploads):
-            try:
-                if f.name.lower().endswith(".json"):
-                    cfg = json.loads(f.read().decode("utf-8-sig"))
-                    if "neg_threshold" in cfg:
-                        st.session_state.tau = float(cfg["neg_threshold"])
-                    messages.append(f"Konfigurasi dimuat dari {f.name} (τ = {st.session_state.tau:.2f}).")
-                else:
-                    df = read_uploaded_table(f)
-                    kind = detect_artifact(f.name, list(df.columns))
-                    if kind == "test_predictions":
-                        parsed = parse_predictions_df(df)
-                        if len(parsed) > 0:
-                            st.session_state.base_preds = parsed
-                            st.session_state.pred_source = f.name
-                            has_g = "gru_pred" in parsed.columns and parsed["gru_pred"].notna().any()
-                            messages.append(f"{len(parsed):,} prediksi uji dimuat dari {f.name} (DistilBERT diperbarui{'; & BiGRU' if has_g else '; tanpa kolom gru_pred'}).")
-                        else:
-                            errors.append(f"Kolom prediksi di {f.name} tidak valid.")
-                    elif kind == "model_comparison":
-                        rows = []
-                        for _, r in df.iterrows():
-                            mname = str(r.get("Model", r.get("model", "")))
-                            if mname and not mname.lower().startswith("selisih"):
-                                rows.append({
-                                    "model": mname,
-                                    "test_samples": int(r.get("Test Samples", r.get("test_samples", 0))),
-                                    "accuracy": float(r.get("Accuracy", r.get("accuracy", 0))),
-                                    "precision_macro": float(r.get("Precision (Macro)", r.get("precision_macro", 0))),
-                                    "recall_macro": float(r.get("Recall (Macro)", r.get("recall_macro", 0))),
-                                    "f1_macro": float(r.get("F1-Score (Macro)", r.get("f1_macro", 0))),
-                                    "f1_weighted": float(r.get("F1-Score (Weighted)", r.get("f1_weighted", 0))),
-                                })
-                        st.session_state.comparison_df = pd.DataFrame(rows)
-                        st.session_state.comp_source = f.name
-                        messages.append(f"Metrik komparasi dimuat dari {f.name}.")
-                    elif kind == "model_agreement" and len(df) > 0:
-                        r0 = df.iloc[0]
-                        st.session_state.agreement = {
-                            "agreement_rate": float(r0.get("agreement_rate", 0)),
-                            "both_correct": int(r0.get("both_correct", 0)),
-                            "only_gru": int(r0.get("only_gru", 0)),
-                            "only_bert": int(r0.get("only_bert", 0)),
-                            "both_wrong": int(r0.get("both_wrong", 0)),
-                        }
-                        messages.append(f"Kesepakatan model dimuat dari {f.name}.")
+    if "last_upload_sig" not in st.session_state:
+        st.session_state.last_upload_sig = None
+    if "last_import_messages" not in st.session_state:
+        st.session_state.last_import_messages = []
+    if "last_import_errors" not in st.session_state:
+        st.session_state.last_import_errors = []
+
+    if not uploads:
+        st.session_state.last_upload_sig = None
+    else:
+        upload_sig = (append_mode, tuple((f.name, getattr(f, "size", 0)) for f in uploads))
+        if upload_sig != st.session_state.last_upload_sig:
+            raw_texts_acc, raw_labels_acc, raw_names = [], [], []
+            messages, errors = [], []
+            prog = st.progress(0, text="Memproses berkas...")
+            for i, f in enumerate(uploads):
+                try:
+                    if f.name.lower().endswith(".json"):
+                        raw_b = f.getvalue() if hasattr(f, "getvalue") else f.read()
+                        cfg = json.loads(decode_uploaded_bytes(raw_b))
+                        if "neg_threshold" in cfg:
+                            st.session_state.tau = float(cfg["neg_threshold"])
+                        messages.append(f"Konfigurasi dimuat dari {f.name} (τ = {st.session_state.tau:.2f}).")
                     else:
-                        text_col = detect_best_text_col(df)
-                        lbl_col = find_col(list(df.columns), LABEL_PRIORITY)
-                        raw_texts_acc.extend(df[text_col].fillna("").astype(str).tolist())
-                        if lbl_col:
-                            raw_labels_acc.extend([normalize_label(v) for v in df[lbl_col].tolist()])
+                        df = read_uploaded_table(f)
+                        kind = detect_artifact(f.name, list(df.columns))
+                        if kind == "test_predictions":
+                            parsed = parse_predictions_df(df)
+                            if len(parsed) > 0:
+                                st.session_state.base_preds = parsed
+                                st.session_state.pred_source = f.name
+                                has_g = "gru_pred" in parsed.columns and parsed["gru_pred"].notna().any()
+                                messages.append(f"{len(parsed):,} prediksi uji dimuat dari {f.name} (DistilBERT diperbarui{'; & BiGRU' if has_g else '; tanpa kolom gru_pred'}).")
+                            else:
+                                errors.append(f"Kolom prediksi di {f.name} tidak valid.")
+                        elif kind == "model_comparison":
+                            rows = []
+                            for _, r in df.iterrows():
+                                mname = str(r.get("Model", r.get("model", "")))
+                                if mname and not mname.lower().startswith("selisih"):
+                                    rows.append({
+                                        "model": mname,
+                                        "test_samples": int(r.get("Test Samples", r.get("test_samples", 0))),
+                                        "accuracy": float(r.get("Accuracy", r.get("accuracy", 0))),
+                                        "precision_macro": float(r.get("Precision (Macro)", r.get("precision_macro", 0))),
+                                        "recall_macro": float(r.get("Recall (Macro)", r.get("recall_macro", 0))),
+                                        "f1_macro": float(r.get("F1-Score (Macro)", r.get("f1_macro", 0))),
+                                        "f1_weighted": float(r.get("F1-Score (Weighted)", r.get("f1_weighted", 0))),
+                                    })
+                            st.session_state.comparison_df = pd.DataFrame(rows)
+                            st.session_state.comp_source = f.name
+                            messages.append(f"Metrik komparasi dimuat dari {f.name}.")
+                        elif kind == "model_agreement" and len(df) > 0:
+                            r0 = df.iloc[0]
+                            st.session_state.agreement = {
+                                "agreement_rate": float(r0.get("agreement_rate", 0)),
+                                "both_correct": int(r0.get("both_correct", 0)),
+                                "only_gru": int(r0.get("only_gru", 0)),
+                                "only_bert": int(r0.get("only_bert", 0)),
+                                "both_wrong": int(r0.get("both_wrong", 0)),
+                            }
+                            messages.append(f"Kesepakatan model dimuat dari {f.name}.")
                         else:
-                            raw_labels_acc.extend([None] * len(df))
-                        raw_names.append(f.name)
-            except Exception as exc:
-                errors.append(f"Gagal membaca {f.name}: {exc}")
-            prog.progress(int((i + 1) / len(uploads) * 100), text=f"Memproses {f.name} ({int((i+1)/len(uploads)*100)}%)")
+                            text_col = detect_best_text_col(df)
+                            lbl_col = find_col(list(df.columns), LABEL_PRIORITY)
+                            raw_texts_acc.extend(df[text_col].fillna("").astype(str).tolist())
+                            if lbl_col:
+                                raw_labels_acc.extend([normalize_label(v) for v in df[lbl_col].tolist()])
+                            else:
+                                raw_labels_acc.extend([None] * len(df))
+                            raw_names.append(f.name)
+                except Exception as exc:
+                    errors.append(f"Gagal membaca {f.name}: {exc}")
+                prog.progress(int((i + 1) / len(uploads) * 100), text=f"Memproses {f.name} ({int((i+1)/len(uploads)*100)}%)")
 
-        if raw_texts_acc:
-            if append_mode and st.session_state.raw_source:
-                st.session_state.raw_texts = st.session_state.raw_texts + tuple(raw_texts_acc)
-                st.session_state.raw_labels = st.session_state.raw_labels + tuple(raw_labels_acc)
-                st.session_state.raw_source = f"{st.session_state.raw_source} + {', '.join(raw_names)}"
-            else:
-                st.session_state.raw_texts = tuple(raw_texts_acc)
-                st.session_state.raw_labels = tuple(raw_labels_acc)
-                st.session_state.raw_source = raw_names[0] if len(raw_names) == 1 else f"{len(raw_names)} berkas"
-            messages.append(f"{len(raw_texts_acc):,} baris ulasan dimuat ke Distribusi Data.")
+            if raw_texts_acc:
+                if append_mode and st.session_state.raw_source:
+                    st.session_state.raw_texts = st.session_state.raw_texts + tuple(raw_texts_acc)
+                    st.session_state.raw_labels = st.session_state.raw_labels + tuple(raw_labels_acc)
+                    st.session_state.raw_source = f"{st.session_state.raw_source} + {', '.join(raw_names)}"
+                else:
+                    st.session_state.raw_texts = tuple(raw_texts_acc)
+                    st.session_state.raw_labels = tuple(raw_labels_acc)
+                    st.session_state.raw_source = raw_names[0] if len(raw_names) == 1 else f"{len(raw_names)} berkas"
+                messages.append(f"{len(raw_texts_acc):,} baris ulasan dimuat ke Distribusi Data.")
 
-        for m in messages:
+            st.session_state.last_import_messages = messages
+            st.session_state.last_import_errors = errors
+            st.session_state.last_upload_sig = upload_sig
+
+        for m in st.session_state.last_import_messages:
             st.markdown(f'<div class="edu-notice edu-notice-mint">{m}</div>', unsafe_allow_html=True)
-        for e in errors:
+        for e in st.session_state.last_import_errors:
             st.markdown(f'<div class="edu-notice edu-notice-coral">{e}</div>', unsafe_allow_html=True)
 
     if st.button("Reset ke Data Contoh"):
@@ -2003,6 +2102,9 @@ elif page == "Impor Data":
         st.session_state.comp_source = None
         st.session_state.agreement = None
         st.session_state.tau = 0.50
+        st.session_state.last_upload_sig = None
+        st.session_state.last_import_messages = []
+        st.session_state.last_import_errors = []
         st.rerun()
 
     st.write("")
